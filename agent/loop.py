@@ -1,9 +1,15 @@
-"""ReAct 循环：模型 → 工具 → 观察 → 再模型，直到给出最终答复或达到步数上限。"""
+"""ReAct 循环：模型 → 工具 → 观察 → 再模型，直到给出最终答复或达到步数上限。
+
+支持技能系统：启动时只在 system prompt 里放技能目录（渐进披露），
+模型判断需要时调 use_skill(name) 才把技能正文注入上下文。
+"""
 
 from __future__ import annotations
 
 import json
 from typing import Callable
+
+from agent.skills import catalog_text, load_skill_body
 
 SYSTEM_PROMPT = """你是「小匠」，运行在一个桌面窗口里的编程智能体，工作目录是 workspace/（沙箱）。
 
@@ -15,19 +21,42 @@ SYSTEM_PROMPT = """你是「小匠」，运行在一个桌面窗口里的编程�
 4. 完成任务后，用一句话总结你改了什么、测试结果如何。
 """
 
+USE_SKILL_SCHEMA = {
+    "name": "use_skill",
+    "description": "加载指定技能的详细步骤。当你判断某个可用技能（见 system prompt 的技能目录）适用当前任务时，先调用它拿到技能的完整流程，再照着做。",
+    "parameters": {
+        "type": "object",
+        "properties": {"name": {"type": "string", "description": "技能名，如 run-tests"}},
+        "required": ["name"],
+    },
+}
+
 EventCallback = Callable[[dict], None]
 
 
 class Agent:
-    def __init__(self, model, tools: dict, max_steps: int = 8):
+    def __init__(self, model, tools: dict, max_steps: int = 8, skills: list | None = None):
         self.model = model
         self.tools = tools  # name -> {"fn", "schema"}
         self.max_steps = max_steps
+        self.skills = skills or []
+        self._skill_by_name = {s["name"]: s for s in self.skills}
+
+    def _system_prompt(self) -> str:
+        base = SYSTEM_PROMPT
+        if self.skills:
+            base += "\n\n" + catalog_text(self.skills)
+        return base
 
     def _schemas(self):
-        return [t["schema"] for t in self.tools.values()]
+        schemas = [t["schema"] for t in self.tools.values()]
+        if self.skills:
+            schemas.append(USE_SKILL_SCHEMA)
+        return schemas
 
     def _call_tool(self, name: str, arguments: dict) -> str:
+        if name == "use_skill":
+            return self._use_skill(arguments.get("name", ""))
         if name not in self.tools:
             return f"未知工具：{name}。可用工具：{', '.join(self.tools)}"
         try:
@@ -37,10 +66,17 @@ class Agent:
         except Exception as e:
             return f"工具执行出错：{e}"
 
+    def _use_skill(self, name: str) -> str:
+        if name not in self._skill_by_name:
+            return f"未知技能：{name}。可用技能：{', '.join(sorted(self._skill_by_name))}"
+        body = load_skill_body(name)
+        skill_dir = self._skill_by_name[name]["dir"]
+        return f"{body}\n\n---\n本技能目录：{skill_dir}（scripts/ 子目录下有可调用的脚本）"
+
     def run(self, task: str, on_event: EventCallback = None, stop_event=None) -> str:
         emit = on_event or (lambda e: None)
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": self._system_prompt()},
             {"role": "user", "content": task},
         ]
 
