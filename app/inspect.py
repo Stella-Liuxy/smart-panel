@@ -237,6 +237,9 @@ def main() -> None:
     p_daemon = sub.add_parser("daemon", help="生成 daemon_report.json")
     p_daemon.add_argument("--out", default="daemon_report.json")
 
+    p_review = sub.add_parser("review", help="生成 review_report.json")
+    p_review.add_argument("--out", default="review_report.json")
+
     args = parser.parse_args()
 
     if args.cmd == "skills":
@@ -245,6 +248,10 @@ def main() -> None:
         report = build_custom_report()
     elif args.cmd == "daemon":
         report = build_daemon_report()
+    elif args.cmd == "review":
+        from agent.review_engine import build_review_report
+
+        report = build_review_report()
     else:
         parser.error("未知子命令")
 

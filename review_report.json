@@ -1,0 +1,73 @@
+{
+  "per_sample": [
+    {
+      "id": "S1",
+      "name": "吞异常",
+      "bugs": 1,
+      "caught": 1,
+      "false_positive": 0
+    },
+    {
+      "id": "S2",
+      "name": "密钥硬编码",
+      "bugs": 1,
+      "caught": 1,
+      "false_positive": 0
+    },
+    {
+      "id": "S3",
+      "name": "SQL 拼接注入",
+      "bugs": 1,
+      "caught": 1,
+      "false_positive": 0
+    },
+    {
+      "id": "S4",
+      "name": "调试残留",
+      "bugs": 1,
+      "caught": 1,
+      "false_positive": 0
+    },
+    {
+      "id": "S5",
+      "name": "吞异常+调试残留",
+      "bugs": 2,
+      "caught": 2,
+      "false_positive": 0
+    },
+    {
+      "id": "S6",
+      "name": "密钥+TODO",
+      "bugs": 2,
+      "caught": 2,
+      "false_positive": 0
+    },
+    {
+      "id": "S7",
+      "name": "除零（评审盲区）",
+      "bugs": 1,
+      "caught": 0,
+      "false_positive": 0
+    },
+    {
+      "id": "S8",
+      "name": "正常代码",
+      "bugs": 0,
+      "caught": 0,
+      "false_positive": 0
+    },
+    {
+      "id": "S9",
+      "name": "正常输出（误报）",
+      "bugs": 0,
+      "caught": 0,
+      "false_positive": 1
+    }
+  ],
+  "total_bugs": 9,
+  "caught": 8,
+  "missed": 1,
+  "false_positive": 1,
+  "recall": 0.889,
+  "summary_comment": "评审结论（一条汇总）：\n共 9 个已知 bug，检出 8 个（召回率 0.889），误报 1 个。\n- [吞异常] 命中：吞异常\n- [密钥硬编码] 命中：密钥硬编码\n- [SQL 拼接注入] 命中：SQL 拼接注入\n- [调试残留] 命中：调试残留 print\n- [吞异常+调试残留] 命中：吞异常、调试残留 print\n- [密钥+TODO] 命中：密钥硬编码、TODO/FIXME 残留\n- [正常输出（误报）] 误报：调试残留 print\n- 盲区：S7 除零风险未检出（评审器缺少该规则，这正是「抓不住的三类」的体现）"
+}
