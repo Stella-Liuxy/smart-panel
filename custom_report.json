@@ -1,0 +1,40 @@
+{
+  "agents_md": {
+    "found": true,
+    "bytes": 1000,
+    "layers": [
+      "global",
+      "project"
+    ]
+  },
+  "denied": [
+    {
+      "tool": "write",
+      "reason": "密钥不入库，用环境变量",
+      "path": ".env"
+    },
+    {
+      "tool": "bash",
+      "reason": "用 git clean -nd 先看会删什么，不要直接 rm -rf",
+      "command": "rm -rf build/"
+    },
+    {
+      "tool": "bash",
+      "reason": "不要强推，用 git revert 回退后再正常 push",
+      "command": "git push --force origin main"
+    }
+  ],
+  "autotest": {
+    "runs": 4,
+    "red": 2,
+    "green": 2,
+    "red_to_green": 2,
+    "injected_lines": 6
+  },
+  "reviewer": {
+    "runs": 2,
+    "issues_found": 4,
+    "main_context_delta": 39,
+    "subagent_tokens": 118
+  }
+}

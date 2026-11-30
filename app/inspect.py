@@ -1,4 +1,6 @@
-"""技能系统验收命令：python -m app.inspect skills --out skill_report.json
+"""验收命令：
+  python -m app.inspect skills  --out skill_report.json
+  python -m app.inspect custom --out custom_report.json
 
 所有数字由程序打印，手写不算分。
 """
@@ -28,6 +30,24 @@ TRIALS = [
     ("今天天气怎么样", None),
     ("帮我写一首诗", None),
 ]
+
+# 用于 reviewer 演示的一份带问题的 diff
+SAMPLE_DIFF = """diff --git a/stats.py b/stats.py
+--- a/stats.py
++++ b/stats.py
+@@
++import os
++
+ def mean(nums):
+     if not nums:
+         return 0
++    print("debug mean")
++    # TODO: 处理浮点精度
++    try:
++        return sum(nums) / len(nums)
++    except Exception:
++        pass
+"""
 
 
 def build_skills_report() -> dict:
@@ -60,19 +80,111 @@ def build_skills_report() -> dict:
     }
 
 
+def _autotest_demo() -> dict:
+    """脚本化演示：写错→红→改对→绿，反复两次，收集红转绿指标。"""
+    import shutil
+
+    from agent.hooks import WORKSPACE, HookStats, post_tool_hook
+
+    stats = HookStats()
+    demo_py = WORKSPACE / "_hook_demo.py"
+    demo_test = WORKSPACE / "_hook_demo_test.py"
+    demo_test.write_text("from _hook_demo import add\n\n\ndef test_add():\n    assert add(1, 2) == 3\n", encoding="utf-8")
+
+    def step(code: str, tool: str) -> None:
+        # 清掉 __pycache__，避免 Windows 上 .pyc 按 mtime+size 命中旧版本
+        shutil.rmtree(WORKSPACE / "__pycache__", ignore_errors=True)
+        demo_py.write_text(code, encoding="utf-8")
+        post_tool_hook(tool, stats, scope="_hook_demo_test.py")
+
+    try:
+        step("def add(a, b):\n    return 0\n", "write")           # 红
+        step("def add(a, b):\n    return a + b\n", "edit")         # 绿（红转绿）
+        step("def add(a, b):\n    return a - b - 100\n", "write")  # 红
+        step("def add(a, b):\n    return a + b\n", "edit")         # 绿（红转绿）
+    finally:
+        demo_py.unlink(missing_ok=True)
+        demo_test.unlink(missing_ok=True)
+        shutil.rmtree(WORKSPACE / "__pycache__", ignore_errors=True)
+
+    return {
+        "runs": stats.runs,
+        "red": stats.red,
+        "green": stats.green,
+        "red_to_green": stats.red_to_green,
+        "injected_lines": stats.injected_lines,
+    }
+
+
+def build_custom_report() -> dict:
+    from agent.agents_md import load_agents_md
+    from agent.hooks import pre_tool_hook
+    from agent.reviewer import run_reviewer
+
+    # 1. AGENTS.md
+    a = load_agents_md()
+    agents_md = {"found": a["found"], "bytes": a["bytes"], "layers": a["layers"]}
+
+    # 2. 拒绝拦截（PreToolUse）
+    denied = []
+    for tool, args in [
+        ("write", {"path": ".env", "content": "SECRET=xxx"}),
+        ("bash", {"command": "rm -rf build/"}),
+        ("bash", {"command": "git push --force origin main"}),
+    ]:
+        allowed, reason = pre_tool_hook(tool, args)
+        if not allowed:
+            entry = {"tool": tool, "reason": reason}
+            if "path" in args:
+                entry["path"] = args["path"]
+            if "command" in args:
+                entry["command"] = args["command"]
+            denied.append(entry)
+
+    # 3. 自动测试（PostToolUse）
+    autotest = _autotest_demo()
+
+    # 4. reviewer 子 agent
+    r1 = run_reviewer(SAMPLE_DIFF)
+    r2 = run_reviewer("diff --git a/README.md b/README.md\n+补充使用说明\n")
+    reviewer = {
+        "runs": 2,
+        "issues_found": r1["issues_found"] + r2["issues_found"],
+        "main_context_delta": r1["main_context_delta"],
+        "subagent_tokens": r1["subagent_tokens"] + r2["subagent_tokens"],
+    }
+
+    return {
+        "agents_md": agents_md,
+        "denied": denied,
+        "autotest": autotest,
+        "reviewer": reviewer,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="app.inspect")
     sub = parser.add_subparsers(dest="cmd", required=True)
+
     p_skills = sub.add_parser("skills", help="生成 skill_report.json")
     p_skills.add_argument("--out", default="skill_report.json")
+
+    p_custom = sub.add_parser("custom", help="生成 custom_report.json")
+    p_custom.add_argument("--out", default="custom_report.json")
+
     args = parser.parse_args()
 
     if args.cmd == "skills":
         report = build_skills_report()
-        out = Path(args.out)
-        out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(json.dumps(report, ensure_ascii=False, indent=2))
-        print(f"\n已写入 {out.resolve()}")
+    elif args.cmd == "custom":
+        report = build_custom_report()
+    else:
+        parser.error("未知子命令")
+
+    out = Path(args.out)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(f"\n已写入 {out.resolve()}")
 
 
 if __name__ == "__main__":
