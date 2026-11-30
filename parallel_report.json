@@ -1,0 +1,24 @@
+{
+  "branches": [
+    {
+      "branch": "feat/a",
+      "elapsed": 0.95,
+      "changed": [
+        "a.py"
+      ]
+    },
+    {
+      "branch": "feat/b",
+      "elapsed": 0.984,
+      "changed": [
+        "b.py"
+      ]
+    }
+  ],
+  "parallel_wall_time": 0.984,
+  "serial_estimate": 1.934,
+  "merged": true,
+  "conflict_files": [],
+  "conflict_reason": "无冲突：feat/a 只改 ['a.py']，feat/b 只改 ['b.py']，两个分支在文件层面互不相碰，所以能并行（切得开才并行）",
+  "tests_pass": true
+}

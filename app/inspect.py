@@ -243,6 +243,9 @@ def main() -> None:
     p_readiness = sub.add_parser("readiness", help="生成 readiness_report.json")
     p_readiness.add_argument("--out", default="readiness_report.json")
 
+    p_parallel = sub.add_parser("parallel", help="生成 parallel_report.json")
+    p_parallel.add_argument("--out", default="parallel_report.json")
+
     args = parser.parse_args()
 
     if args.cmd == "skills":
@@ -259,6 +262,10 @@ def main() -> None:
         from agent.readiness import build_readiness_report
 
         report = build_readiness_report()
+    elif args.cmd == "parallel":
+        from agent.parallel import build_parallel_report
+
+        report = build_parallel_report()
     else:
         parser.error("未知子命令")
 
