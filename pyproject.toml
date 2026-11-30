@@ -1,0 +1,21 @@
+[project]
+name = "desktop-agent"
+version = "1.0.0"
+description = "课程作业：桌面智能体（read/write/edit/bash 四工具 + 循环 + 界面 + 打包）"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "openai>=1.40",
+    "pywebview>=5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pyinstaller>=6.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

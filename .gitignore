@@ -1,0 +1,11 @@
+.env
+agent.log
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/
+*.spec
+*.egg-info/
+.pytest_cache/
+workspace/.tmp_*
