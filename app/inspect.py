@@ -162,6 +162,68 @@ def build_custom_report() -> dict:
     }
 
 
+def _resume_demo() -> tuple[int, bool]:
+    """演示崩溃续跑：跑 3 步后"崩溃"，resume 从第 4 步继续，且不重复前 3 步。"""
+    import threading
+
+    from agent.daemon import clear_checkpoint, load_checkpoint
+    from agent.loop import Agent
+    from agent.tools import TOOLS
+
+    class SeqMock:
+        def reply(self, messages, tool_schemas):
+            done = sum(1 for m in messages if m.get("role") == "tool")
+            if done >= 6:
+                return {"content": f"完成 {done} 步", "tool_calls": []}
+            return {"content": None, "tool_calls": [{"id": f"c{done}", "name": "bash", "arguments": {"command": f"echo step{done + 1}"}}]}
+
+    task_id = "daemon_demo"
+    clear_checkpoint(task_id)
+
+    stop = threading.Event()
+    count = {"n": 0}
+
+    def on_ev(e):
+        if e["type"] == "tool_result":
+            count["n"] += 1
+            if count["n"] >= 3:
+                stop.set()  # 第 3 步完成后模拟崩溃
+
+    Agent(SeqMock(), TOOLS, max_steps=8).run("长任务", on_event=on_ev, stop_event=stop, task_id=task_id)
+
+    ck = load_checkpoint(task_id)
+    saved_step = ck["step"] if ck else 0
+
+    resume_events = []
+    Agent(SeqMock(), TOOLS, max_steps=8).run("长任务", on_event=resume_events.append, task_id=task_id, resume=True)
+
+    resume_from = saved_step + 1
+    new_tool_calls = sum(1 for e in resume_events if e["type"] == "tool_result")
+    idempotent = new_tool_calls == (6 - saved_step)  # 只补了剩余步数，没重复已完成的
+    clear_checkpoint(task_id)
+    return resume_from, idempotent
+
+
+def _trigger_demo() -> int:
+    """演示定时触发：推进模拟时钟，统计到点触发的次数。"""
+    from agent.daemon import Scheduler, load_routines
+
+    sched = Scheduler(load_routines())
+    fired = 0
+    for now in (0, 3600):
+        fired += len(sched.tick(now))
+    return fired
+
+
+def build_daemon_report() -> dict:
+    resume_from_step, idempotent = _resume_demo()
+    return {
+        "triggers_fired": _trigger_demo(),
+        "resume_from_step": resume_from_step,
+        "idempotent": idempotent,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="app.inspect")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -172,12 +234,17 @@ def main() -> None:
     p_custom = sub.add_parser("custom", help="生成 custom_report.json")
     p_custom.add_argument("--out", default="custom_report.json")
 
+    p_daemon = sub.add_parser("daemon", help="生成 daemon_report.json")
+    p_daemon.add_argument("--out", default="daemon_report.json")
+
     args = parser.parse_args()
 
     if args.cmd == "skills":
         report = build_skills_report()
     elif args.cmd == "custom":
         report = build_custom_report()
+    elif args.cmd == "daemon":
+        report = build_daemon_report()
     else:
         parser.error("未知子命令")
 

@@ -1,0 +1,5 @@
+{
+  "triggers_fired": 3,
+  "resume_from_step": 4,
+  "idempotent": true
+}
