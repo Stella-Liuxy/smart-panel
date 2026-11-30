@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from typing import Callable
 
+from agent.daemon import clear_checkpoint, load_checkpoint, save_checkpoint
 from agent.hooks import HookStats, post_tool_hook, pre_tool_hook
 from agent.skills import catalog_text, load_skill_body
 
@@ -102,14 +103,22 @@ class Agent:
         skill_dir = self._skill_by_name[name]["dir"]
         return f"{body}\n\n---\n本技能目录：{skill_dir}（scripts/ 子目录下有可调用的脚本）"
 
-    def run(self, task: str, on_event: EventCallback = None, stop_event=None) -> str:
+    def run(self, task: str, on_event: EventCallback = None, stop_event=None, task_id: str | None = None, resume: bool = False) -> str:
         emit = on_event or (lambda e: None)
         messages = [
             {"role": "system", "content": self._system_prompt()},
             {"role": "user", "content": task},
         ]
+        start_step = 1
 
-        for step in range(1, self.max_steps + 1):
+        if task_id and resume:
+            ck = load_checkpoint(task_id)
+            if ck and ck.get("task") == task:
+                messages = ck["messages"]
+                start_step = ck["step"] + 1
+                emit({"type": "resume", "from_step": start_step})
+
+        for step in range(start_step, self.max_steps + 1):
             if stop_event is not None and stop_event.is_set():
                 emit({"type": "interrupted", "message": "已中断"})
                 return "已中断"
@@ -120,6 +129,8 @@ class Agent:
             if not reply.get("tool_calls"):
                 content = reply.get("content") or ""
                 emit({"type": "final", "content": content})
+                if task_id:
+                    clear_checkpoint(task_id)
                 return content
 
             assistant_msg = {
@@ -147,6 +158,11 @@ class Agent:
                 emit({"type": "tool_result", "name": name, "ok": not obs.startswith("工具执行出错"), "output": obs})
                 messages.append({"role": "tool", "tool_call_id": tc["id"], "content": obs})
 
+            if task_id:
+                save_checkpoint(task_id, {"task": task, "step": step, "messages": messages})
+
         msg = "达到步数上限，转人工。"
         emit({"type": "final", "content": msg, "truncated": True})
+        if task_id:
+            clear_checkpoint(task_id)
         return msg
