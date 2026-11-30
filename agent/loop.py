@@ -1,7 +1,6 @@
 """ReAct 循环：模型 → 工具 → 观察 → 再模型，直到给出最终答复或达到步数上限。
 
-支持技能系统：启动时只在 system prompt 里放技能目录（渐进披露），
-模型判断需要时调 use_skill(name) 才把技能正文注入上下文。
+支持：技能系统（渐进披露）、AGENTS.md 注入、hooks 硬约束。
 """
 
 from __future__ import annotations
@@ -9,6 +8,7 @@ from __future__ import annotations
 import json
 from typing import Callable
 
+from agent.hooks import HookStats, post_tool_hook, pre_tool_hook
 from agent.skills import catalog_text, load_skill_body
 
 SYSTEM_PROMPT = """你是「小匠」，运行在一个桌面窗口里的编程智能体，工作目录是 workspace/（沙箱）。
@@ -35,15 +35,28 @@ EventCallback = Callable[[dict], None]
 
 
 class Agent:
-    def __init__(self, model, tools: dict, max_steps: int = 8, skills: list | None = None):
+    def __init__(
+        self,
+        model,
+        tools: dict,
+        max_steps: int = 8,
+        skills: list | None = None,
+        agents_md: str | None = None,
+        hooks: bool = False,
+    ):
         self.model = model
         self.tools = tools  # name -> {"fn", "schema"}
         self.max_steps = max_steps
         self.skills = skills or []
         self._skill_by_name = {s["name"]: s for s in self.skills}
+        self.agents_md = agents_md
+        self.hooks_enabled = hooks
+        self.hook_stats = HookStats() if hooks else None
 
     def _system_prompt(self) -> str:
         base = SYSTEM_PROMPT
+        if self.agents_md:
+            base += "\n\n## 仓库说明（AGENTS.md）\n" + self.agents_md
         if self.skills:
             base += "\n\n" + catalog_text(self.skills)
         return base
@@ -57,14 +70,30 @@ class Agent:
     def _call_tool(self, name: str, arguments: dict) -> str:
         if name == "use_skill":
             return self._use_skill(arguments.get("name", ""))
+
+        # PreToolUse hook：硬约束，直接拒绝
+        if self.hooks_enabled:
+            allowed, reason = pre_tool_hook(name, arguments)
+            if not allowed:
+                self.hook_stats.record_denied(name, reason, **arguments)
+                return f"已拒绝：{reason}"
+
         if name not in self.tools:
             return f"未知工具：{name}。可用工具：{', '.join(self.tools)}"
         try:
-            return str(self.tools[name]["fn"](**arguments))
+            obs = str(self.tools[name]["fn"](**arguments))
         except TypeError as e:
-            return f"参数错误：{e}"
+            obs = f"参数错误：{e}"
         except Exception as e:
-            return f"工具执行出错：{e}"
+            obs = f"工具执行出错：{e}"
+
+        # PostToolUse hook：write/edit 之后自动跑测试，回注失败摘要
+        if self.hooks_enabled and name in ("write", "edit"):
+            summary = post_tool_hook(name, self.hook_stats)
+            if summary:
+                obs += "\n\n" + summary
+
+        return obs
 
     def _use_skill(self, name: str) -> str:
         if name not in self._skill_by_name:

@@ -12,9 +12,11 @@ from pathlib import Path
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, JSONResponse
 
+from agent.agents_md import load_agents_md
 from agent.loop import Agent
 from agent.mcp import load_mcp_tools
 from agent.model import build_model, load_env
+from agent.reviewer import REVIEW_SCHEMA, review_workspace
 from agent.skills import load_catalog
 from agent.tools import TOOLS, WORKSPACE, _resolve
 
@@ -28,8 +30,12 @@ app = FastAPI(title="小匠 Craft")
 _env = load_env()
 _mcp_tools = load_mcp_tools(ROOT / "mcp.json") if _env.get("ENABLE_MCP", "1") == "1" else {}
 _all_tools = {**TOOLS, **_mcp_tools}
+if _env.get("ENABLE_REVIEWER", "1") == "1":
+    _all_tools["review"] = {"fn": lambda **kw: review_workspace(), "schema": REVIEW_SCHEMA}
 _skills = load_catalog() if _env.get("ENABLE_SKILLS", "1") == "1" else []
-agent = Agent(build_model(), _all_tools, skills=_skills)
+_agents_md = load_agents_md()["content"]
+_hooks = _env.get("ENABLE_HOOKS", "1") == "1"
+agent = Agent(build_model(), _all_tools, skills=_skills, agents_md=_agents_md, hooks=_hooks)
 
 
 @app.get("/")
