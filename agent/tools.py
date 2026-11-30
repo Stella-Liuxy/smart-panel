@@ -20,6 +20,40 @@ from agent.paths import data_dir
 WORKSPACE = data_dir() / "workspace"
 WORKSPACE.mkdir(parents=True, exist_ok=True)
 
+
+def _seed_workspace() -> None:
+    """首次运行往沙箱放示例文件（打包版沙箱是空的，源码版已有则跳过）。"""
+    if any(WORKSPACE.iterdir()):
+        return
+    (WORKSPACE / "README.md").write_text(
+        "# workspace（沙箱目录）\n\n智能体的所有文件操作都限制在这个目录里。\n\n"
+        "- `stats.py`：一个统计函数示例（含一个故意的 bug）\n"
+        "- `test_stats.py`：对应的测试\n\n"
+        "演示建议：让智能体「帮我跑一下测试」，或「对空列表的处理有问题，改掉」。\n",
+        encoding="utf-8",
+    )
+    (WORKSPACE / "stats.py").write_text(
+        "def mean(nums):\n"
+        "    \"\"\"返回列表平均值。\"\"\"\n"
+        "    if not nums:\n"
+        "        return 0  # BUG：空列表应该抛 ValueError\n"
+        "    return sum(nums) / len(nums)\n",
+        encoding="utf-8",
+    )
+    (WORKSPACE / "test_stats.py").write_text(
+        "import pytest\n\n"
+        "from stats import mean\n\n\n"
+        "def test_mean_normal():\n"
+        "    assert mean([1, 2, 3, 4]) == 2.5\n\n\n"
+        "def test_mean_empty():\n"
+        "    with pytest.raises(ValueError):\n"
+        "        mean([])\n",
+        encoding="utf-8",
+    )
+
+
+_seed_workspace()
+
 _IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
 _MAX_READ_LINES = 500
 _MAX_BASH_TIMEOUT = 120
