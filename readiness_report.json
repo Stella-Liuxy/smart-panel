@@ -1,0 +1,58 @@
+{
+  "pillars": [
+    {
+      "pillar": "样式与校验",
+      "ok": false,
+      "detail": "缺 lint 配置"
+    },
+    {
+      "pillar": "构建系统",
+      "ok": true,
+      "detail": "requirements.txt + pyproject.toml"
+    },
+    {
+      "pillar": "测试",
+      "ok": true,
+      "detail": "有测试文件 + pytest 可跑"
+    },
+    {
+      "pillar": "文档",
+      "ok": true,
+      "detail": "README.md 存在"
+    },
+    {
+      "pillar": "开发环境",
+      "ok": true,
+      "detail": ".env.example 存在"
+    },
+    {
+      "pillar": "可观测性",
+      "ok": true,
+      "detail": "WebSocket 事件流 + 工具调用日志"
+    },
+    {
+      "pillar": "安全",
+      "ok": true,
+      "detail": ".gitignore 排除 .env，hook 拦密钥"
+    },
+    {
+      "pillar": "任务发现",
+      "ok": true,
+      "detail": "AGENTS.md + skills"
+    },
+    {
+      "pillar": "产品与实验",
+      "ok": true,
+      "detail": "有 pyinstaller 打包配置"
+    }
+  ],
+  "score": 8,
+  "total": 9,
+  "level": "L4 优化过",
+  "one_command_test": true,
+  "top_three": [
+    "加一个 ruff（或 flake8）配置，让格式/风格检查自动化",
+    "修好 workspace 里 test_stats.py 的失败测试，让 `pytest -q` 全绿",
+    "实际跑一次 pyinstaller 打包，产出 .exe 并验证能双击打开"
+  ]
+}

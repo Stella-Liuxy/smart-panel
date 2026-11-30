@@ -240,6 +240,9 @@ def main() -> None:
     p_review = sub.add_parser("review", help="生成 review_report.json")
     p_review.add_argument("--out", default="review_report.json")
 
+    p_readiness = sub.add_parser("readiness", help="生成 readiness_report.json")
+    p_readiness.add_argument("--out", default="readiness_report.json")
+
     args = parser.parse_args()
 
     if args.cmd == "skills":
@@ -252,6 +255,10 @@ def main() -> None:
         from agent.review_engine import build_review_report
 
         report = build_review_report()
+    elif args.cmd == "readiness":
+        from agent.readiness import build_readiness_report
+
+        report = build_readiness_report()
     else:
         parser.error("未知子命令")
 
