@@ -1,0 +1,8 @@
+# 定时任务配置：到点自动触发
+routines:
+  - name: run-tests
+    interval: 3600          # 秒（1 小时）
+    task: "帮我跑一下测试"
+  - name: check-weather
+    interval: 7200          # 秒（2 小时）
+    task: "查一下天气"

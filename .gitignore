@@ -1,5 +1,6 @@
 .env
 agent.log
+.checkpoints/
 .venv/
 __pycache__/
 *.pyc
