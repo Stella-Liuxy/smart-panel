@@ -74,8 +74,12 @@ def load_mcp_tools(mcp_json_path) -> dict:
         args = srv.get("args", [])
         if not command:
             continue
-        client = MCPClient(command, args, cwd=root)
-        for schema in client.list_tools():
-            tname = schema["name"]
-            tools[tname] = {"fn": _make_fn(client, tname), "schema": schema, "client": client}
+        try:
+            client = MCPClient(command, args, cwd=root)
+            for schema in client.list_tools():
+                tname = schema["name"]
+                tools[tname] = {"fn": _make_fn(client, tname), "schema": schema, "client": client}
+        except Exception:
+            # 打包后可能没有 python，MCP 起不来就跳过，不影响主功能
+            continue
     return tools

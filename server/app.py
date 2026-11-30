@@ -16,11 +16,12 @@ from agent.agents_md import load_agents_md
 from agent.loop import Agent
 from agent.mcp import load_mcp_tools
 from agent.model import build_model, load_env
+from agent.paths import resource_dir
 from agent.reviewer import REVIEW_SCHEMA, review_workspace
 from agent.skills import load_catalog
 from agent.tools import TOOLS, WORKSPACE, _resolve
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = resource_dir()
 UI = ROOT / "ui"
 HOST = "127.0.0.1"
 PORT = 8000

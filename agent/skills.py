@@ -9,7 +9,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-SKILLS_DIR = Path(__file__).resolve().parent.parent / "skills"
+from agent.paths import resource_dir
+
+SKILLS_DIR = resource_dir() / "skills"
 
 
 def parse_frontmatter(text: str) -> tuple[dict, str]:

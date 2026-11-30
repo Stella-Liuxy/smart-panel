@@ -9,6 +9,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from agent.paths import data_dir
 from agent.skills import estimate_tokens
 
 CHECKLIST = [
@@ -64,7 +65,7 @@ REVIEW_SCHEMA = {
 
 def review_workspace() -> str:
     """扫描 workspace 的代码（优先 git diff），返回审查结论。供主 agent 的 review 工具调用。"""
-    ws = Path(__file__).resolve().parent.parent / "workspace"
+    ws = data_dir() / "workspace"
     diff = ""
     try:
         r = subprocess.run("git diff", shell=True, cwd=str(ws), capture_output=True, text=True, timeout=10)

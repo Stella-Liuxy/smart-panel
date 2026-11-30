@@ -11,7 +11,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-WORKSPACE = Path(__file__).resolve().parent.parent / "workspace"
+from agent.paths import data_dir
+
+WORKSPACE = data_dir() / "workspace"
 
 
 class HookStats:

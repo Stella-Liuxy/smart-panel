@@ -11,7 +11,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-_ROOT = Path(__file__).resolve().parent
+from agent.paths import data_dir
+
+_ROOT = data_dir()
 
 # 无控制台（pythonw.exe）运行时，把标准输出/错误重定向到日志文件，避免 uvicorn 写 stderr 报错
 if sys.stdout is None or sys.stderr is None:

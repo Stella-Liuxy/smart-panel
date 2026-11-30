@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-PROJECT_AGENTS = Path(__file__).resolve().parent.parent / "AGENTS.md"
+from agent.paths import resource_dir
+
+PROJECT_AGENTS = resource_dir() / "AGENTS.md"
 GLOBAL_AGENTS = Path.home() / ".agents" / "AGENTS.md"
 
 

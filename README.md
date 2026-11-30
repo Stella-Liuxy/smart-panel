@@ -72,11 +72,19 @@ MODEL_API_KEY=你的key
 ## 五、打包成 .exe
 
 ```bash
-.venv\Scripts\pyinstaller --noconfirm --onefile --windowed --name DesktopAgent launcher.py
+.venv\Scripts\pyinstaller --noconfirm --windowed --name XiaoJiang `
+  --add-data "ui/index.html;ui" --add-data "mcp_server.py;." --add-data "mcp.json;." `
+  --add-data "skills;skills" --add-data "AGENTS.md;." --add-data "routines.yaml;." launcher.py
 ```
 
-生成的安装包在 `dist/DesktopAgent.exe`。
-> 打包后资源目录变了属正常：代码里 `workspace` 用相对 `__file__` 定位，可写目录要另做处理（演示用源码运行即可）。
+生成的程序在 `dist/XiaoJiang/XiaoJiang.exe`（双击启动）。
+
+> 路径已按「源码 / 打包」两种情况处理（见 `agent/paths.py`）：
+> - 只读资源（界面、技能、AGENTS.md）打包后从 `sys._MEIPASS` 读；
+> - 可写数据（workspace、.env、日志）打包后写到 exe 同级目录。
+>
+> - 打包版要用真实模型：把 `.env` 复制到 `dist/XiaoJiang/` 下。
+> - 首次双击未签名 exe，Windows 可能弹「已保护你的电脑」→ 点「更多信息」→「仍要运行」。
 
 ## 六、目录结构
 

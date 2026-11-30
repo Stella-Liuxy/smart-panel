@@ -8,9 +8,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-CHECKPOINT_DIR = ROOT / ".checkpoints"
-ROUTINES_FILE = ROOT / "routines.yaml"
+from agent.paths import data_dir, resource_dir
+
+CHECKPOINT_DIR = data_dir() / ".checkpoints"
+ROUTINES_FILE = resource_dir() / "routines.yaml"
 
 
 # ---- 崩溃续跑：checkpoint ----

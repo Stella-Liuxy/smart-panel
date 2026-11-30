@@ -15,7 +15,9 @@ import sys
 import tempfile
 from pathlib import Path
 
-WORKSPACE = Path(__file__).resolve().parent.parent / "workspace"
+from agent.paths import data_dir
+
+WORKSPACE = data_dir() / "workspace"
 WORKSPACE.mkdir(parents=True, exist_ok=True)
 
 _IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
