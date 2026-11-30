@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小匠 Craft</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel2: #1c2430;
+    --header: #161b22;
+    --border: #2d333b;
+    --border2: #3a4351;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --faint: #5c6773;
+    --accent: #58a6ff;
+    --accent2: #8b7cff;
+    --accent-soft: rgba(88, 166, 255, 0.12);
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.55 var(--sans); overflow: hidden; }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: #2d333b; border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a4351; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  /* 顶栏 */
+  #topbar {
+    height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 18px;
+    background: var(--header); border-bottom: 1px solid var(--border); user-select: none;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 2px 8px rgba(88,166,255,.35);
+  }
+  .name { font-size: 15px; font-weight: 700; letter-spacing: .5px; }
+  .subtitle { font-size: 11px; color: var(--faint); font-weight: 500; margin-left: 2px; }
+  .spacer { flex: 1; }
+  .status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); transition: all .2s; }
+  .dot.on { background: var(--green); box-shadow: 0 0 8px rgba(63,185,80,.6); }
+  .dot.busy { background: var(--yellow); box-shadow: 0 0 8px rgba(210,153,34,.6); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .4; } }
+  button { border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13px; transition: filter .12s, background .12s; }
+  button:hover { filter: brightness(1.08); }
+  #btn-stop { background: rgba(248,81,73,.1); color: var(--red); padding: 6px 13px; font-size: 12.5px; border: 1px solid rgba(248,81,73,.35); }
+
+  /* 三栏 */
+  #app { display: flex; height: calc(100vh - 52px); }
+  .col { display: flex; flex-direction: column; min-width: 0; }
+  #left { width: 250px; background: var(--panel); border-right: 1px solid var(--border); }
+  #middle { flex: 1; background: var(--bg); border-right: 1px solid var(--border); }
+  #right { width: 440px; background: var(--panel); }
+  .panel-title {
+    padding: 12px 15px; font-size: 11.5px; font-weight: 700; letter-spacing: .8px;
+    color: var(--muted); border-bottom: 1px solid var(--border); text-transform: uppercase;
+  }
+  .panel-title .hint { color: var(--faint); text-transform: none; font-weight: 500; margin-left: 6px; }
+
+  /* 文件树 */
+  #tree { flex: 1; overflow: auto; padding: 8px 4px 16px; }
+  .tree-item {
+    display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 6px;
+    font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  }
+  .tree-item:hover { background: var(--panel2); color: var(--text); }
+  .tree-item.file.active { background: var(--accent-soft); color: var(--accent); }
+  .tree-item .arrow { width: 14px; flex: none; text-align: center; color: var(--faint); font-size: 10px; }
+  .tree-item .ico { width: 16px; flex: none; text-align: center; }
+  .tree-item .nm { overflow: hidden; text-overflow: ellipsis; }
+  .tree-item.dir { color: var(--text); font-weight: 600; }
+  .folder-children.collapsed { display: none; }
+
+  /* 文件查看器 */
+  #file-viewer { flex: 1; overflow: auto; }
+  #file-content { font-family: var(--mono); font-size: 12.5px; line-height: 1.65; color: var(--text); padding: 10px 0 28px; }
+  .line { display: flex; }
+  .line:hover { background: rgba(255,255,255,.03); }
+  .ln { flex: 0 0 48px; text-align: right; padding-right: 14px; color: var(--faint); user-select: none; border-right: 1px solid var(--border); }
+  .code { flex: 1; padding-left: 14px; white-space: pre-wrap; word-break: break-all; }
+  .empty-hint { color: var(--faint); padding: 40px 20px; font-size: 13px; text-align: center; }
+
+  /* 对话区 */
+  #chat { flex: 1; overflow-y: auto; padding: 16px 15px 10px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { display: flex; gap: 9px; max-width: 94%; animation: pop .18s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 8px; flex: none; display: grid; place-items: center;
+    font-size: 12px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
+    box-shadow: 0 1px 5px rgba(88,166,255,.3);
+  }
+  .msg.user .avatar { background: #30363d; color: var(--muted); box-shadow: none; }
+  .bubble {
+    padding: 9px 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; font-size: 13.5px;
+    background: var(--panel2); border: 1px solid var(--border2);
+  }
+  .msg.user .bubble { background: var(--accent-soft); border-color: rgba(88,166,255,.3); }
+  .bubble.error { background: rgba(248,81,73,.1); border-color: rgba(248,81,73,.35); color: var(--red); }
+  .bubble.warn { background: rgba(210,153,34,.1); border-color: rgba(210,153,34,.35); color: var(--yellow); }
+  .working { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .working .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
+  @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+
+  /* 工具卡片 */
+  .tool { border: 1px solid var(--border2); border-radius: 10px; overflow: hidden; background: #10151c; margin-left: 37px; }
+  .tool-head { display: flex; align-items: center; gap: 8px; padding: 8px 11px; cursor: pointer; font-family: var(--mono); font-size: 12.5px; user-select: none; }
+  .tool-head:hover { background: var(--panel2); }
+  .tool-head .ico { flex: none; }
+  .tool-head .name { color: var(--accent); font-weight: 700; flex: none; }
+  .tool-head .args { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .tool-head .badge { flex: none; font-size: 10.5px; padding: 1px 8px; border-radius: 9px; background: var(--border); color: var(--muted); font-family: var(--sans); }
+  .tool-head .caret { color: var(--faint); transition: transform .15s; flex: none; }
+  .tool-body { margin: 0; padding: 9px 12px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 12px; line-height: 1.55; color: var(--muted); white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto; }
+  .tool-body.hidden { display: none; }
+  .tool.ok { border-left: 3px solid var(--green); }
+  .tool.ok .badge { background: rgba(63,185,80,.15); color: var(--green); }
+  .tool.err { border-left: 3px solid var(--red); }
+  .tool.err .name { color: var(--red); }
+  .tool.err .badge { background: rgba(248,81,73,.15); color: var(--red); }
+
+  /* 欢迎页 */
+  #welcome { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 20px 20px; gap: 8px; }
+  .w-logo { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 28px; font-weight: 700; box-shadow: 0 6px 20px rgba(88,166,255,.35); margin-bottom: 6px; }
+  .w-title { font-size: 16px; font-weight: 700; }
+  .w-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip { background: var(--panel2); color: var(--muted); border: 1px solid var(--border2); padding: 6px 12px; border-radius: 16px; font-size: 12.5px; font-weight: 500; }
+  .chip:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* 输入区 */
+  #composer { padding: 12px 14px 14px; border-top: 1px solid var(--border); background: var(--panel); }
+  .composer-box { display: flex; align-items: flex-end; gap: 8px; background: var(--panel2); border: 1px solid var(--border2); border-radius: 12px; padding: 9px; transition: border-color .15s; }
+  .composer-box:focus-within { border-color: var(--accent); }
+  #input { flex: 1; resize: none; height: 48px; background: transparent; color: var(--text); border: none; outline: none; padding: 4px 6px; font: 13.5px/1.5 var(--sans); }
+  #btn-send { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; padding: 9px 20px; flex: none; border-radius: 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(88,166,255,.25); }
+  #btn-send:disabled { background: var(--border); color: var(--faint); cursor: not-allowed; box-shadow: none; }
+  .kbd-hint { font-size: 11px; color: var(--faint); margin-top: 6px; padding-left: 4px; }
+</style>
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">
+    <span class="logo">匠</span>
+    <span class="name">小匠</span>
+    <span class="subtitle">Craft · 桌面智能体</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="status">
+    <span id="status-dot" class="dot"></span>
+    <span id="status-text">连接中…</span>
+  </div>
+  <button id="btn-stop" title="中断当前任务">⏹ 中断</button>
+</header>
+
+<div id="app">
+  <aside id="left" class="col">
+    <div class="panel-title">资源管理器 <span class="hint">workspace</span></div>
+    <div id="tree"></div>
+  </aside>
+
+  <main id="middle" class="col">
+    <div class="panel-title" id="file-title">文件</div>
+    <div id="file-viewer"><div class="empty-hint">点击左侧文件查看内容</div></div>
+  </main>
+
+  <section id="right" class="col">
+    <div class="panel-title">对话 · 工具调用</div>
+    <div id="chat">
+      <div id="welcome">
+        <div class="w-logo">匠</div>
+        <div class="w-title">我是小匠，你的桌面编程智能体</div>
+        <div class="w-sub">能读文件、写代码、跑测试、查天气。试试下面的：</div>
+        <div class="chips">
+          <button class="chip" data-t="帮我跑一下测试">帮我跑一下测试</button>
+          <button class="chip" data-t="看看 workspace 里有哪些文件">看看有哪些文件</button>
+          <button class="chip" data-t="查一下杭州天气">查一下杭州天气</button>
+          <button class="chip" data-t="改掉 stats.py 里空列表的 bug">改掉空列表的 bug</button>
+        </div>
+      </div>
+    </div>
+    <div id="composer">
+      <div class="composer-box">
+        <textarea id="input" placeholder="给小匠派个活…"></textarea>
+        <button id="btn-send">发送</button>
+      </div>
+      <div class="kbd-hint">Enter 发送 · Shift+Enter 换行</div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const chat = document.getElementById('chat');
+  const input = document.getElementById('input');
+  const treeEl = document.getElementById('tree');
+  const fileViewer = document.getElementById('file-viewer');
+  const fileTitle = document.getElementById('file-title');
+  const btnSend = document.getElementById('btn-send');
+  const btnStop = document.getElementById('btn-stop');
+  const statusDot = document.getElementById('status-dot');
+  const statusText = document.getElementById('status-text');
+  const welcome = document.getElementById('welcome');
+  let ws, lastToolBlock = null, workingEl = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+  function scrollChat() { chat.scrollTop = chat.scrollHeight; }
+  function setStatus(text, cls) { statusText.textContent = text; statusDot.className = 'dot ' + (cls || ''); }
+
+  // ---- 文件树 ----
+  function buildTree(items) {
+    const root = { dir: true, name: 'workspace', children: new Map() };
+    for (const it of items) {
+      const parts = it.path.split('/').filter(Boolean);
+      let node = root;
+      for (let i = 0; i < parts.length; i++) {
+        const nm = parts[i], isLast = i === parts.length - 1;
+        if (!node.children.has(nm)) {
+          node.children.set(nm, { dir: true, name: nm, path: parts.slice(0, i + 1).join('/'), children: new Map() });
+        }
+        node = node.children.get(nm);
+        if (isLast) node.dir = it.is_dir;
+      }
+    }
+    return root;
+  }
+  function renderTree(node, depth, container) {
+    const entries = [...node.children.values()].sort((a, b) => (a.dir === b.dir ? a.name.localeCompare(b.name) : (a.dir ? -1 : 1)));
+    for (const child of entries) {
+      const el = document.createElement('div');
+      el.className = 'tree-item ' + (child.dir ? 'dir' : 'file');
+      el.style.paddingLeft = (10 + depth * 15) + 'px';
+      if (child.dir) {
+        const arrow = document.createElement('span'); arrow.className = 'arrow'; arrow.textContent = '▾';
+        const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '📁';
+        const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = child.name;
+        el.append(arrow, ico, nm);
+        const childWrap = document.createElement('div'); childWrap.className = 'folder-children';
+        container.append(el, childWrap);
+        renderTree(child, depth + 1, childWrap);
+        el.onclick = () => { childWrap.classList.toggle('collapsed'); arrow.textContent = childWrap.classList.contains('collapsed') ? '▸' : '▾'; };
+      } else {
+        const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '📄';
+        const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = child.name;
+        el.append(ico, nm);
+        el.onclick = () => { openFile(child.path); setActiveFile(el); };
+        container.append(el);
+      }
+    }
+  }
+  async function loadTree() {
+    try {
+      const r = await fetch('/api/tree'); const d = await r.json();
+      treeEl.innerHTML = '';
+      if (!d.items || !d.items.length) { treeEl.innerHTML = '<div class="tree-item">(空)</div>'; return; }
+      renderTree(buildTree(d.items), 0, treeEl);
+    } catch (_) { treeEl.innerHTML = '<div class="tree-item">加载失败</div>'; }
+  }
+  function setActiveFile(el) {
+    document.querySelectorAll('.tree-item.file').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ---- 文件查看 ----
+  async function openFile(path) {
+    const r = await fetch('/api/file?path=' + encodeURIComponent(path));
+    if (!r.ok) { const e = await r.json(); fileViewer.innerHTML = '<div class="empty-hint">' + esc(e.error || '读取失败') + '</div>'; return; }
+    const d = await r.json();
+    fileTitle.textContent = '文件 · ' + d.path;
+    const lines = d.content.split('\n');
+    if (lines.length > 1500) {
+      const pre = document.createElement('pre'); pre.id = 'file-content'; pre.style.padding = '14px 16px'; pre.style.whiteSpace = 'pre-wrap'; pre.textContent = d.content;
+      fileViewer.innerHTML = ''; fileViewer.appendChild(pre); return;
+    }
+    const wrap = document.createElement('div'); wrap.id = 'file-content';
+    lines.forEach((ln, i) => {
+      const row = document.createElement('div'); row.className = 'line';
+      const num = document.createElement('span'); num.className = 'ln'; num.textContent = i + 1;
+      const code = document.createElement('span'); code.className = 'code'; code.textContent = ln || ' ';
+      row.append(num, code); wrap.appendChild(row);
+    });
+    fileViewer.innerHTML = ''; fileViewer.appendChild(wrap);
+  }
+
+  // ---- 对话 ----
+  function addMsg(kind, text, avatar) {
+    const msg = document.createElement('div'); msg.className = 'msg ' + kind;
+    const av = document.createElement('div'); av.className = 'avatar'; av.textContent = avatar || (kind === 'user' ? '你' : '匠');
+    const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text;
+    msg.append(av, bubble); chat.appendChild(msg); scrollChat(); return msg;
+  }
+  function showWorking() {
+    if (!workingEl) {
+      const msg = document.createElement('div'); msg.className = 'msg';
+      const av = document.createElement('div'); av.className = 'avatar'; av.textContent = '匠';
+      const b = document.createElement('div'); b.className = 'bubble working'; b.innerHTML = '<span class="dots">正在执行</span>';
+      msg.append(av, b); chat.appendChild(msg);
+      workingEl = b;
+    }
+    setStatus('执行中…', 'busy'); btnSend.disabled = true; scrollChat();
+  }
+  function hideWorking() {
+    if (workingEl) { workingEl.closest('.msg').remove(); workingEl = null; }
+    setStatus('在线', 'on'); btnSend.disabled = false;
+  }
+  function addToolBlock(name, args) {
+    const el = document.createElement('div'); el.className = 'tool';
+    const head = document.createElement('div'); head.className = 'tool-head';
+    const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '🔧';
+    const nm = document.createElement('span'); nm.className = 'name'; nm.textContent = name;
+    const ar = document.createElement('span'); ar.className = 'args'; ar.textContent = JSON.stringify(args || {});
+    const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = '运行中';
+    const caret = document.createElement('span'); caret.className = 'caret'; caret.textContent = '▾';
+    head.append(ico, nm, ar, badge, caret);
+    const body = document.createElement('pre'); body.className = 'tool-body'; body.textContent = '执行中…';
+    head.onclick = () => { body.classList.toggle('hidden'); caret.style.transform = body.classList.contains('hidden') ? 'rotate(-90deg)' : ''; };
+    el.append(head, body); chat.appendChild(el); scrollChat(); lastToolBlock = el;
+  }
+
+  function handleEvent(e) {
+    switch (e.type) {
+      case 'task_start': if (welcome) welcome.remove(); addMsg('user', e.task); showWorking(); break;
+      case 'step': break;
+      case 'tool_call': addToolBlock(e.name, e.arguments); break;
+      case 'tool_result':
+        if (lastToolBlock) {
+          lastToolBlock.querySelector('.tool-body').textContent = e.output;
+          lastToolBlock.classList.add(e.ok ? 'ok' : 'err');
+          lastToolBlock.querySelector('.badge').textContent = e.ok ? '成功' : '失败';
+        }
+        break;
+      case 'final': hideWorking(); addMsg('assistant', e.content); break;
+      case 'error': hideWorking(); addMsg('error', e.message); break;
+      case 'interrupted': hideWorking(); addMsg('warn', e.message); break;
+    }
+  }
+
+  function connect() {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    ws.onopen = () => setStatus('在线', 'on');
+    ws.onclose = () => { setStatus('连接断开，重连中…'); setTimeout(connect, 1000); };
+    ws.onerror = () => setStatus('连接异常');
+    ws.onmessage = ev => { try { handleEvent(JSON.parse(ev.data)); } catch (_) {} };
+  }
+  function send(task) {
+    const t = (task || input.value).trim();
+    if (!t || !ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(JSON.stringify({ type: 'task', task: t }));
+    input.value = '';
+  }
+
+  input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+  btnSend.onclick = () => send();
+  btnStop.onclick = () => { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'stop' })); };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => send(c.dataset.t));
+
+  loadTree(); connect();
+</script>
+</body>
+</html>
