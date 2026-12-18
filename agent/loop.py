@@ -20,6 +20,7 @@ SYSTEM_PROMPT = """你是「小匠」，运行在一个桌面窗口里的编程�
 2. 改完代码后必须用 bash 跑一次测试，用测试结果说话，不要只说"改好了"。
 3. 工具报错是给你的线索：按错误信息调整，不要原样重试同一个错误命令。
 4. 完成任务后，用一句话总结你改了什么、测试结果如何。
+5. 如果信息已经足够、任务已经完成，就直接给出最终回答，不要反复调用工具试探。
 """
 
 USE_SKILL_SCHEMA = {
@@ -40,7 +41,7 @@ class Agent:
         self,
         model,
         tools: dict,
-        max_steps: int = 8,
+        max_steps: int = 16,
         skills: list | None = None,
         agents_md: str | None = None,
         hooks: bool = False,
