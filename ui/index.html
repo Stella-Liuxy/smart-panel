@@ -32,17 +32,12 @@
   ::-webkit-scrollbar-thumb:hover { background: #3a4351; }
   ::-webkit-scrollbar-track { background: transparent; }
 
-  /* 顶栏 */
   #topbar {
     height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 18px;
     background: var(--header); border-bottom: 1px solid var(--border); user-select: none;
   }
   .brand { display: flex; align-items: center; gap: 10px; }
-  .logo {
-    width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 2px 8px rgba(88,166,255,.35);
-  }
+  .logo { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 2px 8px rgba(88,166,255,.35); }
   .name { font-size: 15px; font-weight: 700; letter-spacing: .5px; }
   .subtitle { font-size: 11px; color: var(--faint); font-weight: 500; margin-left: 2px; }
   .spacer { flex: 1; }
@@ -55,25 +50,20 @@
   button:hover { filter: brightness(1.08); }
   #btn-stop { background: rgba(248,81,73,.1); color: var(--red); padding: 6px 13px; font-size: 12.5px; border: 1px solid rgba(248,81,73,.35); }
 
-  /* 三栏 */
   #app { display: flex; height: calc(100vh - 52px); }
   .col { display: flex; flex-direction: column; min-width: 0; }
   #left { width: 250px; background: var(--panel); border-right: 1px solid var(--border); }
   #middle { flex: 1; background: var(--bg); border-right: 1px solid var(--border); }
-  #right { width: 440px; background: var(--panel); }
+  #right { width: 450px; background: var(--panel); }
   .panel-title {
-    padding: 12px 15px; font-size: 11.5px; font-weight: 700; letter-spacing: .8px;
-    color: var(--muted); border-bottom: 1px solid var(--border); text-transform: uppercase;
+    padding: 10px 15px; font-size: 11.5px; font-weight: 700; letter-spacing: .8px;
+    color: var(--muted); border-bottom: 1px solid var(--border); text-transform: uppercase; flex: none;
   }
   .panel-title .hint { color: var(--faint); text-transform: none; font-weight: 500; margin-left: 6px; }
+  .panel-title .badge { float: right; font-size: 10px; color: var(--accent); font-weight: 600; }
 
-  /* 文件树 */
   #tree { flex: 1; overflow: auto; padding: 8px 4px 16px; }
-  .tree-item {
-    display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 6px;
-    font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis; cursor: pointer;
-  }
+  .tree-item { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 6px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   .tree-item:hover { background: var(--panel2); color: var(--text); }
   .tree-item.file.active { background: var(--accent-soft); color: var(--accent); }
   .tree-item .arrow { width: 14px; flex: none; text-align: center; color: var(--faint); font-size: 10px; }
@@ -82,7 +72,6 @@
   .tree-item.dir { color: var(--text); font-weight: 600; }
   .folder-children.collapsed { display: none; }
 
-  /* 文件查看器 */
   #file-viewer { flex: 1; overflow: auto; }
   #file-content { font-family: var(--mono); font-size: 12.5px; line-height: 1.65; color: var(--text); padding: 10px 0 28px; }
   .line { display: flex; }
@@ -92,20 +81,13 @@
   .empty-hint { color: var(--faint); padding: 40px 20px; font-size: 13px; text-align: center; }
 
   /* 对话区 */
-  #chat { flex: 1; overflow-y: auto; padding: 16px 15px 10px; display: flex; flex-direction: column; gap: 10px; }
+  #chat { flex: 0.85; overflow-y: auto; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 9px; }
   .msg { display: flex; gap: 9px; max-width: 94%; animation: pop .18s ease; }
   @keyframes pop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
   .msg.user { align-self: flex-end; flex-direction: row-reverse; }
-  .avatar {
-    width: 28px; height: 28px; border-radius: 8px; flex: none; display: grid; place-items: center;
-    font-size: 12px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff;
-    box-shadow: 0 1px 5px rgba(88,166,255,.3);
-  }
+  .avatar { width: 28px; height: 28px; border-radius: 8px; flex: none; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 1px 5px rgba(88,166,255,.3); }
   .msg.user .avatar { background: #30363d; color: var(--muted); box-shadow: none; }
-  .bubble {
-    padding: 9px 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; font-size: 13.5px;
-    background: var(--panel2); border: 1px solid var(--border2);
-  }
+  .bubble { padding: 9px 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-word; font-size: 13.5px; background: var(--panel2); border: 1px solid var(--border2); }
   .msg.user .bubble { background: var(--accent-soft); border-color: rgba(88,166,255,.3); }
   .bubble.error { background: rgba(248,81,73,.1); border-color: rgba(248,81,73,.35); color: var(--red); }
   .bubble.warn { background: rgba(210,153,34,.1); border-color: rgba(210,153,34,.35); color: var(--yellow); }
@@ -113,16 +95,29 @@
   .working .dots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
   @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
 
-  /* 工具卡片 */
-  .tool { border: 1px solid var(--border2); border-radius: 10px; overflow: hidden; background: #10151c; margin-left: 37px; }
-  .tool-head { display: flex; align-items: center; gap: 8px; padding: 8px 11px; cursor: pointer; font-family: var(--mono); font-size: 12.5px; user-select: none; }
+  #welcome { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 26px 16px 14px; gap: 8px; }
+  .w-logo { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 26px; font-weight: 700; box-shadow: 0 6px 20px rgba(88,166,255,.35); margin-bottom: 4px; }
+  .w-title { font-size: 15px; font-weight: 700; }
+  .w-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip { background: var(--panel2); color: var(--muted); border: 1px solid var(--border2); padding: 6px 12px; border-radius: 16px; font-size: 12.5px; font-weight: 500; }
+  .chip:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* 工具调用轨迹（trace 面板） */
+  #trace { flex: 1.6; overflow-y: auto; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; background: #10151c; border-top: 1px solid var(--border); }
+  #trace > * { flex-shrink: 0; }
+  .trace-hint { color: var(--faint); font-size: 12.5px; text-align: center; padding: 22px 0; }
+  .trace-step { font-size: 11px; color: var(--faint); text-align: center; letter-spacing: 1px; user-select: none; }
+  .trace-step.resume { color: var(--accent); font-weight: 600; }
+  .tool { border: 1px solid var(--border2); border-radius: 10px; overflow: hidden; background: #0d1117; }
+  .tool-head { display: flex; align-items: center; gap: 9px; padding: 10px 13px; font-family: var(--mono); font-size: 13px; user-select: none; }
   .tool-head:hover { background: var(--panel2); }
   .tool-head .ico { flex: none; }
   .tool-head .name { color: var(--accent); font-weight: 700; flex: none; }
   .tool-head .args { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
   .tool-head .badge { flex: none; font-size: 10.5px; padding: 1px 8px; border-radius: 9px; background: var(--border); color: var(--muted); font-family: var(--sans); }
   .tool-head .caret { color: var(--faint); transition: transform .15s; flex: none; }
-  .tool-body { margin: 0; padding: 9px 12px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 12px; line-height: 1.55; color: var(--muted); white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto; }
+  .tool-body { margin: 0; padding: 10px 13px; border-top: 1px solid var(--border); font-family: var(--mono); font-size: 12.5px; line-height: 1.6; color: var(--muted); white-space: pre-wrap; word-break: break-word; max-height: 520px; overflow: auto; }
   .tool-body.hidden { display: none; }
   .tool.ok { border-left: 3px solid var(--green); }
   .tool.ok .badge { background: rgba(63,185,80,.15); color: var(--green); }
@@ -130,23 +125,13 @@
   .tool.err .name { color: var(--red); }
   .tool.err .badge { background: rgba(248,81,73,.15); color: var(--red); }
 
-  /* 欢迎页 */
-  #welcome { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 20px 20px; gap: 8px; }
-  .w-logo { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; font-size: 28px; font-weight: 700; box-shadow: 0 6px 20px rgba(88,166,255,.35); margin-bottom: 6px; }
-  .w-title { font-size: 16px; font-weight: 700; }
-  .w-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .chip { background: var(--panel2); color: var(--muted); border: 1px solid var(--border2); padding: 6px 12px; border-radius: 16px; font-size: 12.5px; font-weight: 500; }
-  .chip:hover { color: var(--accent); border-color: var(--accent); }
-
-  /* 输入区 */
-  #composer { padding: 12px 14px 14px; border-top: 1px solid var(--border); background: var(--panel); }
+  #composer { padding: 10px 14px 12px; border-top: 1px solid var(--border); background: var(--panel); flex: none; }
   .composer-box { display: flex; align-items: flex-end; gap: 8px; background: var(--panel2); border: 1px solid var(--border2); border-radius: 12px; padding: 9px; transition: border-color .15s; }
   .composer-box:focus-within { border-color: var(--accent); }
-  #input { flex: 1; resize: none; height: 48px; background: transparent; color: var(--text); border: none; outline: none; padding: 4px 6px; font: 13.5px/1.5 var(--sans); }
+  #input { flex: 1; resize: none; height: 44px; background: transparent; color: var(--text); border: none; outline: none; padding: 4px 6px; font: 13.5px/1.5 var(--sans); }
   #btn-send { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; padding: 9px 20px; flex: none; border-radius: 9px; font-size: 13px; box-shadow: 0 2px 8px rgba(88,166,255,.25); }
   #btn-send:disabled { background: var(--border); color: var(--faint); cursor: not-allowed; box-shadow: none; }
-  .kbd-hint { font-size: 11px; color: var(--faint); margin-top: 6px; padding-left: 4px; }
+  .kbd-hint { font-size: 11px; color: var(--faint); margin-top: 5px; padding-left: 4px; }
 </style>
 </head>
 <body>
@@ -176,20 +161,23 @@
   </main>
 
   <section id="right" class="col">
-    <div class="panel-title">对话 · 工具调用</div>
+    <div class="panel-title">对话</div>
     <div id="chat">
       <div id="welcome">
         <div class="w-logo">匠</div>
         <div class="w-title">我是小匠，你的桌面编程智能体</div>
-        <div class="w-sub">能读文件、写代码、跑测试、查天气。试试下面的：</div>
+        <div class="w-sub">能读文件、写代码、跑测试、查天气</div>
         <div class="chips">
           <button class="chip" data-t="帮我跑一下测试">帮我跑一下测试</button>
           <button class="chip" data-t="看看 workspace 里有哪些文件">看看有哪些文件</button>
           <button class="chip" data-t="查一下杭州天气">查一下杭州天气</button>
-          <button class="chip" data-t="改掉 stats.py 里空列表的 bug">改掉空列表的 bug</button>
         </div>
       </div>
     </div>
+
+    <div class="panel-title">工具调用轨迹 <span class="badge">trace</span></div>
+    <div id="trace"><div class="trace-hint">工具调用会显示在这里</div></div>
+
     <div id="composer">
       <div class="composer-box">
         <textarea id="input" placeholder="给小匠派个活…"></textarea>
@@ -202,6 +190,7 @@
 
 <script>
   const chat = document.getElementById('chat');
+  const trace = document.getElementById('trace');
   const input = document.getElementById('input');
   const treeEl = document.getElementById('tree');
   const fileViewer = document.getElementById('file-viewer');
@@ -215,6 +204,7 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
   function scrollChat() { chat.scrollTop = chat.scrollHeight; }
+  function scrollTrace() { trace.scrollTop = trace.scrollHeight; }
   function setStatus(text, cls) { statusText.textContent = text; statusDot.className = 'dot ' + (cls || ''); }
 
   // ---- 文件树 ----
@@ -225,9 +215,7 @@
       let node = root;
       for (let i = 0; i < parts.length; i++) {
         const nm = parts[i], isLast = i === parts.length - 1;
-        if (!node.children.has(nm)) {
-          node.children.set(nm, { dir: true, name: nm, path: parts.slice(0, i + 1).join('/'), children: new Map() });
-        }
+        if (!node.children.has(nm)) node.children.set(nm, { dir: true, name: nm, path: parts.slice(0, i + 1).join('/'), children: new Map() });
         node = node.children.get(nm);
         if (isLast) node.dir = it.is_dir;
       }
@@ -293,9 +281,9 @@
   }
 
   // ---- 对话 ----
-  function addMsg(kind, text, avatar) {
+  function addMsg(kind, text) {
     const msg = document.createElement('div'); msg.className = 'msg ' + kind;
-    const av = document.createElement('div'); av.className = 'avatar'; av.textContent = avatar || (kind === 'user' ? '你' : '匠');
+    const av = document.createElement('div'); av.className = 'avatar'; av.textContent = kind === 'user' ? '你' : '匠';
     const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text;
     msg.append(av, bubble); chat.appendChild(msg); scrollChat(); return msg;
   }
@@ -313,24 +301,33 @@
     if (workingEl) { workingEl.closest('.msg').remove(); workingEl = null; }
     setStatus('在线', 'on'); btnSend.disabled = false;
   }
+
+  // ---- 工具调用轨迹（trace）----
+  function addTraceStep(step, isResume) {
+    const el = document.createElement('div');
+    el.className = 'trace-step' + (isResume ? ' resume' : '');
+    el.textContent = isResume ? ('▶ 从第 ' + step + ' 步继续') : ('— 第 ' + step + ' 步 —');
+    trace.appendChild(el); scrollTrace();
+  }
   function addToolBlock(name, args) {
+    const hint = trace.querySelector('.trace-hint');
+    if (hint) hint.remove();
     const el = document.createElement('div'); el.className = 'tool';
     const head = document.createElement('div'); head.className = 'tool-head';
     const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '🔧';
     const nm = document.createElement('span'); nm.className = 'name'; nm.textContent = name;
     const ar = document.createElement('span'); ar.className = 'args'; ar.textContent = JSON.stringify(args || {});
     const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = '运行中';
-    const caret = document.createElement('span'); caret.className = 'caret'; caret.textContent = '▾';
-    head.append(ico, nm, ar, badge, caret);
+    head.append(ico, nm, ar, badge);
     const body = document.createElement('pre'); body.className = 'tool-body'; body.textContent = '执行中…';
-    head.onclick = () => { body.classList.toggle('hidden'); caret.style.transform = body.classList.contains('hidden') ? 'rotate(-90deg)' : ''; };
-    el.append(head, body); chat.appendChild(el); scrollChat(); lastToolBlock = el;
+    el.append(head, body); trace.appendChild(el); scrollTrace(); lastToolBlock = el;
   }
 
   function handleEvent(e) {
     switch (e.type) {
       case 'task_start': if (welcome) welcome.remove(); addMsg('user', e.task); showWorking(); break;
-      case 'step': break;
+      case 'step': addTraceStep(e.step); break;
+      case 'resume': addTraceStep(e.from_step, true); break;
       case 'tool_call': addToolBlock(e.name, e.arguments); break;
       case 'tool_result':
         if (lastToolBlock) {
